@@ -1,0 +1,147 @@
+:root { /* variables des couleurs */
+  --fond: #000000; /* noir du terminal */
+  --fenetre: #0a0a0a; /* noir des fenêtres */
+  --texte: #ffffff; /* texte blanc */
+  --user: #4ade80; /* vert pour l'utilisateur */
+  --chemin: #60a5fa; /* bleu pour le dossier */
+  --neon: #c084fc; /* violet des titres et liens */
+  --bord: #7c3aed; /* violet des bordures */
+} /* fin des variables */
+* { /* tous les éléments */
+  box-sizing: border-box; /* la largeur inclut les bords */
+} /* fin */
+html { /* toute la page */
+  scroll-behavior: smooth; /* défilement doux */
+} /* fin */
+body { /* corps de la page */
+  margin: 0; /* aucun espace autour */
+  background: var(--fond); /* couleur du fond */
+  color: var(--texte); /* couleur du texte */
+  font-family: "JetBrains Mono", monospace; /* police du texte */
+  line-height: 1.6; /* espace entre les lignes */
+} /* fin */
+nav { /* menu */
+  display: flex; /* liens côte à côte */
+  flex-wrap: wrap; /* passe à la ligne sur petit écran */
+  justify-content: center; /* centre les liens */
+  gap: 1rem; /* espace entre les liens */
+  padding: 1rem; /* marge intérieure */
+  border-bottom: 1px solid var(--bord); /* ligne sous le menu */
+} /* fin */
+a { /* tous les liens */
+  color: var(--neon); /* couleur néon */
+} /* fin */
+main { /* contenu principal */
+  max-width: 800px; /* largeur maximale */
+  margin: auto; /* centre la colonne */
+  padding: 1rem; /* marge sur les côtés */
+} /* fin */
+.fenetre { /* fenêtre de terminal */
+  margin: 2rem 0; /* espace entre les fenêtres */
+  background: var(--fenetre); /* fond de la fenêtre */
+  border: 1px solid var(--bord); /* contour violet */
+  border-radius: 8px; /* coins arrondis */
+  overflow-wrap: anywhere; /* coupe les mots trop longs */
+} /* fin */
+.barre { /* barre de titre */
+  margin: 0; /* aucun espace autour */
+  padding: 0.3rem 1rem; /* marge intérieure */
+  border-bottom: 1px solid var(--bord); /* ligne de séparation */
+  color: var(--neon); /* texte néon */
+} /* fin */
+.contenu { /* intérieur des fenêtres */
+  padding: 1rem 1.5rem; /* marge intérieure */
+} /* fin */
+h1, h2 { /* grands titres */
+  font-family: "VT323", monospace; /* police rétro */
+  color: var(--neon); /* couleur néon */
+  line-height: 1.1; /* titres resserrés */
+} /* fin */
+h1 { /* nom */
+  font-size: clamp(2.5rem, 12vw, 4.5rem); /* taille adaptée à l'écran */
+  margin: 0; /* aucun espace autour */
+} /* fin */
+h2 { /* titres de section */
+  font-size: 1.5rem; /* taille de titre */
+} /* fin */
+h3 { /* petits titres */
+  color: var(--neon); /* couleur néon */
+  font-size: 1rem; /* taille normale */
+} /* fin */
+article { /* bloc projet ou étape */
+  border-left: 3px solid var(--bord); /* trait à gauche */
+  padding-left: 1rem; /* espace après le trait */
+  margin-bottom: 1.5rem; /* espace en dessous */
+} /* fin */
+.curseur { /* curseur du titre */
+  animation: clignote 1s steps(1) infinite; /* le fait clignoter */
+} /* fin */
+@keyframes clignote { /* définition du clignotement */
+  50% { opacity: 0; } /* invisible à la moitié */
+} /* fin */
+.terminal { /* écran du terminal */
+  height: 18rem; /* hauteur fixe comme une vraie fenêtre */
+  overflow-y: auto; /* permet de faire défiler */
+  padding: 0.8rem; /* marge intérieure */
+  background: var(--fond); /* fond noir */
+  border: 1px solid var(--bord); /* contour violet */
+  cursor: text; /* curseur d'écriture */
+} /* fin */
+.terminal:focus-within { /* quand on écrit dedans */
+  border-color: var(--texte); /* contour blanc */
+} /* fin */
+#sortie { /* texte affiché */
+  white-space: pre-wrap; /* garde les retours à la ligne */
+} /* fin */
+form { /* ligne de saisie */
+  display: flex; /* invite et saisie côte à côte */
+  gap: 1ch; /* un espace entre les deux */
+  flex-wrap: wrap; /* la saisie passe dessous si la place manque */
+} /* fin */
+input { /* saisie sans cadre */
+  flex: 1; /* prend la place libre */
+  min-width: 8ch; /* reste utilisable sur téléphone */
+  font: inherit; /* même police que la page */
+  color: var(--texte); /* texte blanc */
+  caret-color: var(--texte); /* curseur blanc */
+  background: transparent; /* pas de fond */
+  border: 0; /* pas de cadre */
+  outline: none; /* le cadre du terminal montre la sélection */
+  padding: 0; /* collé à l'invite */
+} /* fin */
+a:focus-visible { /* lien choisi au clavier */
+  outline: 2px solid var(--neon); /* contour bien visible */
+} /* fin */
+@media (prefers-reduced-motion: reduce) { /* si la personne préfère sans animation */
+  html { scroll-behavior: auto; } /* défilement direct */
+  .curseur { animation: none; } /* curseur fixe */
+} /* fin */
+.user { /* nom d'utilisateur */
+  color: var(--user); /* en vert */
+} /* fin */
+.chemin { /* dossier courant */
+  color: var(--chemin); /* en bleu */
+} /* fin */
+h2 { /* titres en lignes de commande */
+  color: var(--texte); /* la commande en blanc */
+} /* fin */
+.train { /* le train */
+  position: fixed; /* reste à l'écran */
+  bottom: 1rem; /* près du bas */
+  left: 0; /* départ à gauche */
+  margin: 0; /* aucun espace autour */
+  color: var(--texte); /* train blanc */
+  background: var(--fond); /* fond noir */
+  font: bold 14px/1.2 monospace; /* chaque caractère a la même largeur */
+  pointer-events: none; /* ne bloque pas les clics */
+  transform: translateX(100vw); /* commence hors de l'écran, à droite */
+} /* fin */
+.train.roule { /* quand le train roule */
+  animation: rouler 6s linear; /* traverse en 6 secondes */
+} /* fin */
+@keyframes rouler { /* trajet du train */
+  to { transform: translateX(-100%); } /* sort par la gauche */
+} /* fin */
+@media (prefers-reduced-motion: reduce) { /* si la personne évite les animations */
+  .train.roule { animation: none; transform: none; } /* train immobile */
+} /* fin */
