@@ -1,0 +1,132 @@
+<!DOCTYPE html> <!-- indique que la page est en HTML5 -->
+<html lang="fr"> <!-- début de la page, écrite en français -->
+<head> <!-- début des réglages invisibles -->
+  <meta charset="UTF-8"> <!-- permet d'afficher les accents -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- adapte la page au téléphone -->
+  <meta name="description" content="Portfolio de Léon Llaneza, à la recherche d'un apprentissage en infrastructure et réseaux."> <!-- résumé pour les moteurs de recherche -->
+  <title>Léon Llaneza | Infrastructure et réseaux</title> <!-- titre de l'onglet -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=VT323&amp;display=swap" rel="stylesheet"> <!-- charge les deux polices -->
+  <link rel="stylesheet" href="style.css"> <!-- relie le fichier de style -->
+</head> <!-- fin des réglages -->
+<body> <!-- début de ce qu'on voit -->
+  <header> <!-- haut de page -->
+    <nav aria-label="Menu principal"> <!-- menu de navigation -->
+      <a href="#accueil">~/accueil</a> <!-- lien vers l'accueil -->
+      <a href="#qui">qui je suis</a> <!-- lien vers la présentation -->
+      <a href="#pourquoi">pourquoi</a> <!-- lien vers la motivation -->
+      <a href="#projets">projets</a> <!-- lien vers les projets -->
+      <a href="#parcours">parcours</a> <!-- lien vers le parcours -->
+      <a href="#competences">compétences</a> <!-- lien vers les compétences -->
+      <a href="#contact">contact</a> <!-- lien vers le contact -->
+    </nav> <!-- fin du menu -->
+  </header> <!-- fin du haut de page -->
+  <main> <!-- contenu principal -->
+    <section id="accueil" class="fenetre"> <!-- fenêtre d'accueil -->
+      <p class="barre"><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$</p> <!-- barre de titre de la fenêtre -->
+      <div class="contenu"> <!-- intérieur de la fenêtre -->
+        <h1>Léon Llaneza<span class="curseur" aria-hidden="true">_</span></h1> <!-- nom avec curseur clignotant -->
+        <p class="phrase">Je suis Léon, élève à Lausanne, et je cherche un apprentissage d'informaticien CFC, orientation exploitation et infrastructure (systèmes et réseaux).</p> <!-- phrase de présentation -->
+        <div id="terminal" class="terminal"> <!-- écran du terminal -->
+          <div id="sortie" role="log" aria-live="polite">Tapez « help » pour commencer.&#10;</div> <!-- message de départ et réponses -->
+          <form id="formulaire"> <!-- ligne où l'on écrit -->
+            <label for="commande"><span class="user">visiteur@portfolio</span>:<span id="chemin" class="chemin">~</span>$</label> <!-- invite de commande -->
+            <input id="commande" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Commande du terminal"> <!-- saisie directe -->
+          </form> <!-- fin de la ligne -->
+        </div> <!-- fin de l'écran -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin de l'accueil -->
+    <section id="qui" class="fenetre"> <!-- fenêtre qui je suis -->
+      <p class="barre">qui_je_suis.txt</p> <!-- nom du faux fichier -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ whoami</h2> <!-- titre en forme de commande -->
+        <p>Je m'appelle Léon Llaneza, j'ai 16 ans et je suis né à Lausanne. L'informatique m'accompagne depuis tout petit, d'abord avec la programmation.</p> <!-- âge et lieu de naissance -->
+        <p>En dehors de l'écran, ma passion, c'est l'escalade.</p> <!-- en bref -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin de qui je suis -->
+    <section id="pourquoi" class="fenetre"> <!-- fenêtre motivation -->
+      <p class="barre">pourquoi.txt</p> <!-- nom du faux fichier -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ cat pourquoi.txt</h2> <!-- titre en forme de commande -->
+        <p>Ce qui me passionne, c'est de comprendre comment les machines se parlent : découvrir les protocoles, relier des appareils entre eux et voir le tout fonctionner. Et quand ça bloque, j'aime chercher la panne.</p> <!-- raison principale -->
+        <p>La programmation m'a donné le goût de l'informatique. Depuis 1 à 2 ans, la cybersécurité, qui me plaît beaucoup, me pousse à regarder de plus près les systèmes et les réseaux.</p> <!-- mon histoire -->
+        <p>Je débute et je le sais. Je souhaite maintenant apprendre le métier pour de vrai, auprès de personnes qui le pratiquent chaque jour.</p> <!-- ce que je cherche -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin de la motivation -->
+    <section id="projets" class="fenetre"> <!-- fenêtre projets -->
+      <p class="barre">~/projets</p> <!-- nom du faux dossier -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ ls projets/</h2> <!-- titre -->
+        <article> <!-- projet 1 -->
+          <h3>Bloqueur de publicités sur Raspberry Pi</h3> <!-- nom du projet -->
+          <p>Chez moi, un Raspberry Pi connecté à mon réseau bloque les publicités. C'est un petit service bien réel, qui me permet de mettre les mains dans le réseau.</p> <!-- description -->
+        </article> <!-- fin du projet 1 -->
+        <article> <!-- projet 2 -->
+          <h3>Défis CTF (cybersécurité)</h3> <!-- nom -->
+          <p>Les CTF sont des défis de cybersécurité où il faut trouver un mot secret caché, appelé « flag ». Je m'entraîne surtout sur picoCTF, mais aussi sur TryHackMe et d'autres plateformes.</p> <!-- description -->
+        </article> <!-- fin du projet 2 -->
+        <article> <!-- projet 3 -->
+          <h3>Reconnaissance d'objets rouges</h3> <!-- nom -->
+          <p>J'ai écrit un programme qui repère les objets rouges dans une image. Il n'utilise aucune intelligence artificielle : il examine directement la couleur des pixels.</p> <!-- description -->
+        </article> <!-- fin du projet 3 -->
+        <article> <!-- projet 4 -->
+          <h3>Jeux programmés</h3> <!-- nom -->
+          <p>J'ai programmé plusieurs jeux, dont Snake, Tetris et le jeu de la vie, une simulation où des cellules naissent et meurent selon des règles simples.</p> <!-- description -->
+        </article> <!-- fin du projet 4 -->
+        <p><a href="https://github.com/nnooeel">Voir mon GitHub</a></p> <!-- lien vers le code -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin des projets -->
+    <section id="parcours" class="fenetre"> <!-- fenêtre parcours -->
+      <p class="barre">parcours.log</p> <!-- nom du faux journal -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ tail parcours.log</h2> <!-- titre -->
+        <article> <!-- étape école -->
+          <h3>École : Villamont, Lausanne</h3> <!-- école -->
+          <p>Je suis actuellement en secondaire, en voie prégymnasiale (VP).</p> <!-- niveau -->
+        </article> <!-- fin de l'école -->
+        <article> <!-- étape Kudelski -->
+          <h3>2025 : Kudelski Security, stage d'une semaine</h3> <!-- entreprise et durée -->
+          <p>Une semaine dans la section sécurité, consacrée à énormément de CTF.</p> <!-- activité -->
+        </article> <!-- fin de Kudelski -->
+        <article> <!-- étape TechSpark -->
+          <h3>TechSpark : une douzaine de stages</h3> <!-- organisme et nombre -->
+          <p>J'ai pris sur mes vacances pour suivre une douzaine de stages et continuer à apprendre.</p> <!-- contexte -->
+        </article> <!-- fin de TechSpark -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin du parcours -->
+    <section id="competences" class="fenetre"> <!-- fenêtre compétences -->
+      <p class="barre">competences.cfg</p> <!-- nom du faux fichier -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ cat competences.cfg</h2> <!-- titre -->
+        <h3>Réseaux et matériel</h3> <!-- groupe 1 -->
+        <ul> <!-- liste -->
+          <li>Raspberry Pi : je l'ai utilisé de nombreuses fois</li> <!-- matériel -->
+          <li>Wireshark : je me suis déjà bien amusé à observer le réseau avec cet outil et d'autres</li> <!-- analyse réseau -->
+          <li>Radiofréquences : je fais des essais avec un Flipper Zero, sur mes appareils ou avec autorisation</li> <!-- ondes radio -->
+        </ul> <!-- fin de la liste -->
+        <h3>Programmation</h3> <!-- groupe 2 -->
+        <ul> <!-- liste -->
+          <li>Python et Java : les langages avec lesquels je programme</li> <!-- langages principaux -->
+          <li>C++ : des notions</li> <!-- notions -->
+        </ul> <!-- fin de la liste -->
+        <h3>Langues et loisirs</h3> <!-- groupe 3 -->
+        <ul> <!-- liste -->
+          <li>Français ; allemand et anglais (niveau B1/B2)</li> <!-- langues -->
+          <li>Escalade : ma passion en dehors de l'informatique</li> <!-- loisir -->
+        </ul> <!-- fin de la liste -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin des compétences -->
+    <section id="contact" class="fenetre"> <!-- fenêtre contact -->
+      <p class="barre">contact.sh</p> <!-- nom du faux script -->
+      <div class="contenu"> <!-- intérieur -->
+        <h2><span class="user">leon@portfolio</span>:<span class="chemin">~</span>$ ./contact.sh</h2> <!-- titre -->
+        <p>Vous formez des apprentis et mon profil vous intéresse ? Je serais très heureux de vous rencontrer et de vous montrer ce que je sais déjà faire.</p> <!-- invitation -->
+        <p>Email : <a href="mailto:leonllaneza@icloud.com">leonllaneza@icloud.com</a></p> <!-- email cliquable -->
+        <p>GitHub : <a href="https://github.com/nnooeel">github.com/nnooeel</a></p> <!-- profil GitHub -->
+      </div> <!-- fin de l'intérieur -->
+    </section> <!-- fin du contact -->
+  </main> <!-- fin du contenu -->
+  <pre id="train" class="train" aria-hidden="true" hidden></pre> <!-- train caché au départ -->
+  <footer>Léon Llaneza, 2026</footer> <!-- pied de page -->
+  <script src="script.js"></script> <!-- relie le JavaScript -->
+</body> <!-- fin du visible -->
+</html> <!-- fin de la page -->
