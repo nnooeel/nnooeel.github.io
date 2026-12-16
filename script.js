@@ -3,6 +3,8 @@ const formulaire = document.querySelector("#formulaire"); // formulaire du termi
 const champ = document.querySelector("#commande"); // champ de saisie
 const terminal = document.querySelector("#terminal"); // écran complet du terminal
 const chemin = document.querySelector("#chemin"); // dossier affiché devant la saisie
+let code = 0; // code de retour : 0 = réussi
+const demarrage = Date.now(); // heure d'ouverture de la page
 const maison = "/home/visiteur"; // dossier de départ
 let dossier = maison; // dossier où l'on se trouve
 const historique = []; // commandes déjà tapées
@@ -30,29 +32,192 @@ const fichiers = { // texte de chaque fichier
   "/home/visiteur/parcours/techspark.log": "Une douzaine de stages pendant les vacances.", // stages
   "/home/visiteur/parcours/.coffre/flag.b64": "ZmxhZ3tiaWdfYnJvdGhlcl9sb2tpbmdfeW91fQ==", // message codé
 }; // fin des fichiers
-const secrets = { // réponses fixes et clins d'œil
-  "whoami": "visiteur (pour me connaître : cat qui_je_suis.txt)", // qui est connecté
-  "hostname": "portfolio", // nom de la machine
-  "uname": "Linux", // système simulé
-  "uname -a": "Linux portfolio (simulation dans ton navigateur)", // détails du système
-  "id": "uid=1000(visiteur) gid=1000(visiteur) groupes=1000(visiteur)", // identité
-  "ip a": "lo: 127.0.0.1/8\neth0: 192.168.1.42/24 (adresse fictive)", // réseau inventé pour le jeu
-  "ping leon": "4 paquets envoyés, 4 reçus, 0 % de perte. Léon est motivé !", // clin d'œil réseau
-  "sudo su": "visiteur n'apparaît pas dans le fichier sudoers. Cet incident sera signalé. (Non, c'est pour rire.)", // faux administrateur
-  "rm -rf /": "rm: Bien essayé ! Ce portfolio tient à la vie.", // fausse destruction
-  "vim": "Tu es entré dans vim... Heureusement, je t'ai déjà fait sortir.", // blague sur vim
-  "make coffee": "make: *** Aucune règle pour fabriquer « coffee ». Erreur 418 : je suis une théière.", // blague café
-  "climb": "Prise à gauche, pied à droite... Tu es en haut ! (Ma passion : l'escalade.)", // clin d'œil escalade
-  "hack": "Accès refusé. Ici, on teste seulement avec une autorisation.", // message éthique
-  "exit": "logout... En vrai, reste encore un peu : tape contact.", // fausse sortie
-}; // fin des clins d'œil
-const aide = [ // texte de la commande help
-  "Fichiers  : ls [-a] [-l], cd, pwd, cat, tree", // ligne fichiers
-  "Système   : whoami, id, hostname, uname, date, history, echo, man, clear", // ligne système
-  "Réseau    : ip a, ping leon", // ligne réseau
-  "Décodage  : base64 -d fichier", // ligne décodage
-  "Astuces   : Tab complète, flèches = historique. Il y a des surprises...", // ligne astuces
-].join("\n"); // une ligne par catégorie
+const manuel = { // chaque commande : syntaxe et rôle
+  "ls": ["ls [-al] [dossier]", "liste les fichiers"], // liste
+  "cd": ["cd [dossier]", "change de dossier"], // déplacement
+  "pwd": ["pwd", "affiche le dossier actuel"], // position
+  "find": ["find [-name motif]", "cherche des fichiers"], // recherche de fichiers
+  "cat": ["cat fichier...", "affiche des fichiers"], // lecture
+  "head": ["head [-n N] fichier", "premières lignes"], // début
+  "tail": ["tail [-n N] fichier", "dernières lignes"], // fin
+  "grep": ["grep [-i] motif fichier", "cherche un mot"], // recherche de texte
+  "base64": ["base64 [-d] fichier", "code ou décode"], // codage
+  "echo": ["echo [texte]", "affiche du texte"], // répétition
+  "whoami": ["whoami", "nom d'utilisateur"], // utilisateur
+  "uname": ["uname [-a|-r]", "infos système"], // système
+  "date": ["date", "date et heure"], // date
+  "ip": ["ip a | ip r", "réseau (fictif)"], // adresses
+  "ping": ["ping [-c N] hôte", "teste une connexion (simulé)"], // ping
+  "history": ["history", "commandes tapées"], // historique
+  "man": ["man commande", "manuel d'une commande"], // manuel
+  "clear": ["clear", "efface l'écran"], // effacement
+  "exit": ["exit", "quitte la session"], // sortie
+}; // fin du manuel
+function erreur(message, numero = 1) { // signale une erreur
+  code = numero; // retient le code d'erreur
+  return message; // renvoie le message
+} // fin
+function contenu(nom, commande) { // lit un fichier ou signale pourquoi c'est impossible
+  if (!nom) return { erreur: commande + ": opérande manquant" }; // aucun nom
+  const route = resoudre(nom); // chemin complet
+  if (existe(dossiers, route)) return { erreur: commande + ": " + nom + ": est un dossier" }; // c'est un dossier
+  if (!existe(fichiers, route)) return { erreur: commande + ": " + nom + ": Aucun fichier ou dossier de ce type" }; // absent
+  return { texte: fichiers[route] }; // contenu trouvé
+} // fin
+function lister(args) { // commande ls
+  const options = args.filter((m) => m.startsWith("-")).join("").replaceAll("-", ""); // lettres des options
+  if (/[^al1h]/.test(options)) return erreur("ls: option invalide -- '" + options + "'", 2); // option inconnue
+  const cible = args.find((m) => !m.startsWith("-")) || "."; // dossier demandé
+  const route = resoudre(cible); // chemin complet
+  if (existe(fichiers, route)) return cible; // ls sur un fichier
+  if (!existe(dossiers, route)) return erreur("ls: impossible d'accéder à '" + cible + "': Aucun fichier ou dossier de ce type", 2); // absent
+  let noms = dossiers[route].filter((n) => options.includes("a") || !n.startsWith(".")); // cache les points
+  if (options.includes("a")) noms = ["./", "../"].concat(noms); // ajoute . et ..
+  if (!options.includes("l")) return noms.join("  "); // liste simple
+  const lignes = noms.map(function (n) { // liste détaillée
+    const estDossier = n.endsWith("/"); // dossier ou fichier ?
+    const taille = estDossier ? 4096 : new TextEncoder().encode(fichiers[resoudre(route + "/" + n)]).length; // taille en octets
+    const droits = estDossier ? "drwxr-xr-x" : n.endsWith(".sh") ? "-rwxr-xr-x" : "-rw-r--r--"; // permissions
+    return droits + " leon leon " + String(taille).padStart(4) + " déc 16 " + n; // une ligne
+  }); // fin de la liste
+  return "total " + noms.length + "\n" + lignes.join("\n"); // résultat complet
+} // fin
+function chercher(route) { // liste tous les chemins sous un dossier
+  return dossiers[route].flatMap(function (nom) { // chaque élément
+    const complet = resoudre(route + "/" + nom); // chemin complet
+    return nom.endsWith("/") ? [complet].concat(chercher(complet)) : [complet]; // explore les dossiers
+  }); // fin de la boucle
+} // fin
+function texteRecu(nom, args, entree) { // texte venant d'un fichier ou d'un tube |
+  if (args.length === 0 && entree !== null) return { texte: entree }; // vient du tube
+  return contenu(args[0], nom); // vient d'un fichier
+} // fin
+function changer(nom) { // commande cd
+  const route = resoudre(nom || "~"); // sans nom, retour à la maison
+  if (existe(fichiers, route)) return "bash: cd: " + nom + ": N'est pas un dossier"; // erreur fichier
+  if (!existe(dossiers, route)) return "bash: cd: " + nom + ": Aucun fichier ou dossier de ce type"; // erreur absent
+  dossier = route; // change de dossier
+  chemin.textContent = raccourci(dossier); // met à jour l'invite
+  return ""; // cd n'affiche rien
+} // fin
+function lancer(mots, entree) { // exécute une commande simple
+  const [nom, ...args] = mots; // commande et arguments
+  const ligne = mots.join(" "); // ligne complète
+  if (nom === "help") return "bash simulé. Syntaxe des commandes :\n\n" + Object.values(manuel).map((m) => "  " + m[0]).join("\n") + "\n\nTape « man commande » pour les détails.\nTubes : cat fichier | grep mot\nTab : compléter · ↑ ↓ : historique\nCtrl+L : effacer · Ctrl+C : annuler"; // aide
+  if (nom === "man") { // manuel
+    if (!args[0]) return erreur("Quelle page de manuel voulez-vous ?"); // rien demandé
+    if (!existe(manuel, args[0])) return erreur("Aucune entrée de manuel pour " + args[0], 16); // inconnue
+    return "NOM\n    " + args[0] + " - " + manuel[args[0]][1] + "\n\nSYNOPSIS\n    " + manuel[args[0]][0]; // page
+  } // fin du manuel
+  if (nom === "ls") return lister(args); // liste
+  if (nom === "ll") return lister(["-la"].concat(args)); // alias de ls -la
+  if (nom === "cd") { const reponse = changer(args[0]); return reponse ? erreur(reponse) : ""; } // déplacement
+  if (nom === "pwd") return dossier; // position
+  if (nom === "find") { // recherche
+    const i = args.indexOf("-name"); // option -name
+    const motif = i >= 0 ? (args[i + 1] || "").replaceAll("*", "") : ""; // mot cherché
+    return chercher(dossier).filter((r) => r.split("/").pop().includes(motif)).map((r) => "." + r.slice(dossier.length)).join("\n"); // résultats
+  } // fin de find
+  if (nom === "cat") { // lecture
+    if (args.length === 0 && entree !== null) return entree; // lit le tube
+    if (args.length === 0) return erreur("cat: opérande manquant"); // rien à lire
+    return args.map(function (fichier) { // chaque fichier
+      const lu = contenu(fichier, "cat"); // lecture
+      return lu.erreur ? erreur(lu.erreur) : lu.texte; // texte ou erreur
+    }).join("\n"); // à la suite
+  } // fin de cat
+  if (nom === "head" || nom === "tail") { // début ou fin
+    const i = args.indexOf("-n"); // option -n
+    const combien = i >= 0 ? Math.max(0, parseInt(args[i + 1], 10) || 0) : 10; // nombre de lignes
+    const reste = i >= 0 ? args.filter((_, k) => k !== i && k !== i + 1) : args; // le fichier
+    const lu = texteRecu(nom, reste, entree); // texte à couper
+    if (lu.erreur) return erreur(lu.erreur); // erreur
+    const lignes = lu.texte.split("\n"); // découpe en lignes
+    return (nom === "head" ? lignes.slice(0, combien) : lignes.slice(Math.max(0, lignes.length - combien))).join("\n"); // garde la partie
+  } // fin de head et tail
+  if (nom === "grep") { // recherche de texte
+    const sansCasse = args.includes("-i"); // ignore les majuscules ?
+    const reste = args.filter((a) => a !== "-i"); // motif et fichier
+    const motif = reste.shift(); // le mot cherché
+    if (motif === undefined) return erreur("usage: grep [-i] motif fichier", 2); // mauvaise syntaxe
+    const lu = texteRecu(nom, reste, entree); // texte à fouiller
+    if (lu.erreur) return erreur(lu.erreur, 2); // erreur
+    const normal = (t) => (sansCasse ? t.toLowerCase() : t); // met en minuscules si demandé
+    const trouve = lu.texte.split("\n").filter((l) => normal(l).includes(normal(motif))); // lignes qui contiennent
+    if (trouve.length === 0) code = 1; // rien trouvé
+    return trouve.join("\n"); // résultat
+  } // fin de grep
+  if (nom === "base64") { // codage
+    const decode = args.includes("-d"); // décoder ?
+    const lu = texteRecu(nom, args.filter((a) => a !== "-d"), entree); // texte source
+    if (lu.erreur) return erreur(lu.erreur); // erreur
+    try { // essaie
+      if (decode) return new TextDecoder().decode(Uint8Array.from(atob(lu.texte), (c) => c.charCodeAt(0))); // décode
+      return btoa(String.fromCharCode(...new TextEncoder().encode(lu.texte))); // code
+    } catch (e) { // texte non codé
+      return erreur("base64: entrée incorrecte"); // message
+    } // fin de l'essai
+  } // fin de base64
+  if (nom === "echo") return args.join(" "); // répète
+  if (nom === "whoami") return "visiteur"; // utilisateur
+  if (nom === "uname") return args[0] === "-a" ? "Linux portfolio 6.1.0-sim armv7l GNU/Linux" : args[0] === "-r" ? "6.1.0-sim" : "Linux"; // système simulé
+  if (nom === "date") return new Date().toLocaleString("fr-CH", { dateStyle: "full", timeStyle: "medium" }); // date
+  if (nom === "ip") { // réseau fictif
+    if (["a", "addr"].includes(args[0])) return "1: lo: <LOOPBACK,UP>\n    inet 127.0.0.1/8\n2: eth0: <BROADCAST,UP>\n    inet 192.168.1.42/24"; // adresses
+    if (["r", "route"].includes(args[0])) return "default via 192.168.1.1 dev eth0\n192.168.1.0/24 dev eth0 src 192.168.1.42"; // routes
+    return erreur("Usage: ip a | ip r", 255); // syntaxe
+  } // fin de ip
+  if (nom === "ping") { // faux ping
+    const i = args.indexOf("-c"); // option -c
+    const fois = i >= 0 ? Math.min(Math.max(parseInt(args[i + 1], 10) || 4, 1), 10) : 4; // entre 1 et 10
+    const hote = args.filter((_, k) => i < 0 || (k !== i && k !== i + 1))[0]; // machine visée
+    if (!hote) return erreur("ping: utilisation : adresse de destination requise", 2); // rien
+    const reponses = Array.from({ length: fois }, (_, k) => "64 octets de " + hote + " : icmp_seq=" + (k + 1) + " ttl=64 temps=" + (1 + k % 3) + " ms"); // réponses
+    return "PING " + hote + " (simulation)\n" + reponses.join("\n") + "\n--- " + hote + " ---\n" + fois + " transmis, " + fois + " reçus, 0 % de perte"; // bilan
+  } // fin de ping
+  if (nom === "history") return historique.map((c, i) => String(i + 1).padStart(5) + "  " + c).join("\n"); // historique
+  if (nom === "exit") return "logout"; // fausse sortie
+  if (nom === "sl") { lancerTrain(); return ""; } // train
+  if (nom === "./contact.sh" || ((nom === "bash" || nom === "sh") && args[0])) { // lance le script
+    const lu = contenu(nom.startsWith("./") ? nom : args[0], "bash"); // cherche le script
+    return lu.erreur ? erreur(lu.erreur, 127) : resoudre(nom.startsWith("./") ? nom : args[0]).endsWith(".sh") ? lu.texte : erreur("bash: ce n'est pas un script", 126); // résultat
+  } // fin du script
+  if (nom === "sudo") return erreur("visiteur n'apparaît pas dans le fichier sudoers."); // pas administrateur
+  if (["rm", "rmdir", "mkdir", "touch", "mv", "cp", "chmod", "chown"].includes(nom)) return erreur(nom + ": Système de fichiers accessible en lecture seulement"); // lecture seule
+  return erreur("bash: " + nom + " : commande introuvable", 127); // inconnue
+} // fin
+function repondre(ligne) { // gère les tubes et les guillemets
+  const precedent = code; // code de la commande d'avant
+  code = 0; // on repart de zéro
+  let resultat = null; // texte passé d'une commande à l'autre
+  const etapes = ligne.match(/(?:"[^"]*"|'[^']*'|[^|])+/g) || []; // découpe aux |
+  for (const etape of etapes) { // chaque commande du tube
+    const mots = (etape.match(/"[^"]*"|'[^']*'|\S+/g) || []).map((m) => m.replace(/^(["'])(.*)\1$/, "$2").replace("$?", precedent)); // découpe et enlève les guillemets
+    if (mots.length === 0) return erreur("bash: erreur de syntaxe près de « | »", 2); // tube vide
+    resultat = lancer(mots, resultat); // exécute
+    if (code !== 0) break; // une erreur arrête le tube
+  } // fin de la boucle
+  return resultat || ""; // résultat final
+} // fin
+function executer(texte) { // exécute une ligne tapée
+  let ligne = texte.trim(); // enlève les espaces
+  if (ligne === "!!") ligne = historique[historique.length - 1] || "!!"; // répète la dernière commande
+  invite(texte.trim()); // recopie la ligne tapée
+  if (ligne !== "") historique.push(ligne); // mémorise
+  position = historique.length; // se place à la fin
+  if (ligne === "clear") sortie.textContent = ""; // efface
+  else if (ligne !== "") { // sinon
+    const reponse = repondre(ligne); // cherche la réponse
+    if (reponse !== "") ecrire(reponse + "\n"); // l'affiche
+  } // fin
+  terminal.scrollTop = terminal.scrollHeight; // descend en bas
+} // fin
+function invite(ligne) { // écrit l'invite suivie d'un texte
+  ecrire("visiteur@portfolio", "user"); // nom en vert
+  ecrire(":"); // séparateur
+  ecrire(raccourci(dossier), "chemin"); // dossier en bleu
+  ecrire("$ " + ligne + "\n"); // texte
+} // fin
 const train = document.querySelector("#train"); // le train de la page
 train.textContent = [ // dessin du train, ligne par ligne
   "      o O o                      ", // fumée
@@ -93,95 +258,27 @@ function resoudre(cible) { // transforme un nom en chemin complet
 function existe(liste, cle) { // vérifie qu'une entrée existe vraiment
   return Object.hasOwn(liste, cle); // vrai ou faux
 } // fin
-function lister(arguments_) { // commande ls
-  const options = arguments_.filter((mot) => mot.startsWith("-")).join(""); // options comme -a
-  const cible = arguments_.find((mot) => !mot.startsWith("-")) || "."; // dossier demandé
-  const route = resoudre(cible); // chemin complet
-  if (existe(fichiers, route)) return cible; // ls sur un fichier
-  if (!existe(dossiers, route)) return "ls: impossible d'accéder à '" + cible + "': Aucun fichier ou dossier de ce type"; // erreur
-  const noms = dossiers[route].filter((nom) => options.includes("a") || !nom.startsWith(".")); // cache les points
-  if (!options.includes("l")) return noms.join("  "); // liste simple
-  return noms.map((nom) => (nom.endsWith("/") ? "drwxr-xr-x  " : "-rw-r--r--  ") + "leon  " + nom).join("\n"); // liste détaillée
-} // fin
-function lire(nom, commande) { // lit un fichier
-  if (!nom) return commande + ": il manque le nom du fichier"; // rien n'est donné
-  const route = resoudre(nom); // chemin complet
-  if (existe(dossiers, route)) return commande + ": " + nom + ": est un dossier"; // erreur dossier
-  if (!existe(fichiers, route)) return commande + ": " + nom + ": Aucun fichier ou dossier de ce type"; // erreur absent
-  return fichiers[route]; // contenu du fichier
-} // fin
-function changer(nom) { // commande cd
-  const route = resoudre(nom || "~"); // sans nom, retour à la maison
-  if (existe(fichiers, route)) return "bash: cd: " + nom + ": N'est pas un dossier"; // erreur fichier
-  if (!existe(dossiers, route)) return "bash: cd: " + nom + ": Aucun fichier ou dossier de ce type"; // erreur absent
-  dossier = route; // change de dossier
-  chemin.textContent = raccourci(dossier); // met à jour l'invite
-  return ""; // cd n'affiche rien
-} // fin
-function arbre(route, marge) { // commande tree
-  return dossiers[route].filter((nom) => !nom.startsWith(".")).map(function (nom) { // chaque élément visible
-    const ligne = marge + "|-- " + nom; // dessine la branche
-    if (!nom.endsWith("/")) return ligne; // un fichier s'arrête ici
-    return ligne + "\n" + arbre(resoudre(route + "/" + nom), marge + "    "); // un dossier est exploré
-  }).join("\n"); // une ligne par élément
-} // fin
-function decoder(arguments_) { // commande base64 -d
-  if (arguments_[0] !== "-d") return "usage: base64 -d fichier"; // mauvaise utilisation
-  const contenu = lire(arguments_[1], "base64"); // lit le fichier
-  if (!existe(fichiers, resoudre(arguments_[1] || "."))) return contenu; // renvoie l'erreur
-  try { // essaie de décoder
-    return atob(contenu); // décode le base64
-  } catch (erreur) { // si le texte n'est pas codé
-    return "base64: entrée incorrecte"; // message d'erreur
-  } // fin de l'essai
-} // fin
-function repondre(ligne) { // trouve la réponse à une commande
-  const [nom, ...arguments_] = ligne.split(/\s+/); // sépare la commande du reste
-  if (existe(secrets, ligne)) return secrets[ligne]; // clin d'œil
-  if (nom === "help") return aide; // aide
-  if (nom === "ls") return lister(arguments_); // liste
-  if (nom === "cd") return changer(arguments_[0]); // changement de dossier
-  if (nom === "pwd") return dossier; // dossier actuel
-  if (nom === "cat") return lire(arguments_[0], "cat"); // lecture
-  if (nom === "tree") return ".\n" + arbre(dossier, ""); // arborescence
-  if (nom === "base64") return decoder(arguments_); // décodage
-  if (nom === "echo") return arguments_.join(" "); // répète le texte
-  if (nom === "date") return new Date().toLocaleString("fr-CH"); // date et heure
-  if (nom === "history") return historique.map((c, i) => (i + 1) + "  " + c).join("\n"); // historique
-  if (nom === "man") return arguments_[0] ? "Pas de manuel ici, essaie help." : "Quelle page de manuel voulez-vous ?"; // manuel
-  if (nom === "sudo") return "visiteur n'a pas les droits sudo sur cette machine."; // pas administrateur
-  if (["rm", "mkdir", "touch", "mv", "cp", "chmod"].includes(nom)) return nom + ": Permission non accordée (système en lecture seule)"; // lecture seule
-  if (nom === "./contact.sh" && dossier === maison) return lire("contact.sh", "bash"); // lance le faux script
-  if (nom === "sl") { lancerTrain(); return "Tchou tchou !"; } // train
-  return "bash: " + nom + ": commande introuvable"; // erreur comme un vrai terminal
-} // fin
-function executer(texte) { // exécute une commande
-  const ligne = texte.trim(); // enlève les espaces autour
-  ecrire("visiteur@portfolio", "user"); // nom en vert
-  ecrire(":"); // séparateur
-  ecrire(raccourci(dossier), "chemin"); // dossier en bleu
-  ecrire("$ " + ligne + "\n"); // commande tapée
-  if (ligne !== "") historique.push(ligne); // garde en mémoire
-  position = historique.length; // se place à la fin
-  if (ligne === "clear") sortie.textContent = ""; // efface l'écran
-  else if (ligne !== "") { // si une commande est écrite
-    const reponse = repondre(ligne); // cherche la réponse
-    if (reponse !== "") ecrire(reponse + "\n"); // l'affiche
-  } // fin de la condition
-  terminal.scrollTop = terminal.scrollHeight; // descend en bas
-} // fin
 function completer() { // complète avec la touche Tab
   const mots = champ.value.split(" "); // découpe la saisie
   const debut = mots.pop(); // dernier mot commencé
   const coupe = debut.lastIndexOf("/") + 1; // sépare le dossier du nom
   const base = debut.slice(0, coupe); // partie dossier
   const route = resoudre(base || "."); // chemin à explorer
-  const choix = mots.length === 0 ? ["help", "ls", "cd", "cat", "pwd", "tree", "clear", "whoami", "history", "base64"] : existe(dossiers, route) ? dossiers[route] : []; // possibilités
+  const choix = mots.length === 0 ? ["help"].concat(Object.keys(manuel)) : existe(dossiers, route) ? dossiers[route] : []; // possibilités
   const trouves = choix.filter((nom) => nom.startsWith(debut.slice(coupe))); // celles qui correspondent
   if (trouves.length === 1) champ.value = mots.concat(base + trouves[0]).join(" "); // complète
   else if (trouves.length > 1) ecrire(trouves.join("  ") + "\n"); // montre les choix
 } // fin
 champ.addEventListener("keydown", function (evenement) { // quand on appuie sur une touche
+  if (evenement.ctrlKey && evenement.key === "l") { // Ctrl+L
+    evenement.preventDefault(); // bloque l'action du navigateur
+    sortie.textContent = ""; // efface l'écran
+  } // fin de Ctrl+L
+  if (evenement.ctrlKey && evenement.key === "c" && champ.selectionStart === champ.selectionEnd) { // Ctrl+C sans sélection
+    invite(champ.value + "^C"); // montre l'annulation
+    champ.value = ""; // vide la saisie
+    terminal.scrollTop = terminal.scrollHeight; // descend en bas
+  } // fin de Ctrl+C
   if (evenement.key === "Tab" && champ.value !== "" && !evenement.shiftKey) { // Tab avec du texte
     evenement.preventDefault(); // reste dans le champ
     completer(); // complète
