@@ -28,7 +28,7 @@ const fichiers = { // texte de chaque fichier
   "/home/visiteur/parcours/ecole.log": "Secondaire VP à Villamont, Lausanne.", // école
   "/home/visiteur/parcours/kudelski.log": "2025 : une semaine chez Kudelski Security, énormément de CTF.", // stage
   "/home/visiteur/parcours/techspark.log": "Une douzaine de stages pendant les vacances.", // stages
-  "/home/visiteur/parcours/.coffre/flag.b64": "bGVvbntjdXJpZXV4X2NvbW1lX3VuX2FkbWlufQ==", // message codé
+  "/home/visiteur/parcours/.coffre/flag.b64": "ZmxhZ3tiaWdfYnJvdGhlcl9sb2tpbmdfeW91fQ==", // message codé
 }; // fin des fichiers
 const secrets = { // réponses fixes et clins d'œil
   "whoami": "visiteur (pour me connaître : cat qui_je_suis.txt)", // qui est connecté
