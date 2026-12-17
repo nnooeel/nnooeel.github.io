@@ -2,54 +2,65 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>api pokemon</title>
+  <title>Pokédex complet - Pikachu</title>
   <style>
-    body { font-family: sans-serif; padding: 2rem; }
-    .carte { border: 1px solid #ccc; padding: 1rem; border-radius: 8px; max-width: 400px; }
+    body { font-family: sans-serif; padding: 2rem; background: #f4f4f9; }
+    .carte { background: white; border: 1px solid #ddd; padding: 1.5rem; border-radius: 10px; max-width: 500px; }
+    .sprites { display: flex; gap: 10px; align-items: center; }
+    audio { width: 100%; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <h1>Données depuis l'API</h1>
   <div id="resultat" class="carte">Chargement des données...</div>
 
   <script>
-    // 1. Définir l'URL de l'API (doit être en HTTPS)
-    const apiUrl = 'https://pokeapi.co/api/v2/pokemon/pikachu';
-
-    // 2. Fonction asynchrone pour récupérer et afficher les données
-    async function chargerDonnees() {
-      const zoneAffichage = document.getElementById('resultat');
+    async function chargerPokemon(nomOuId) {
+      const zone = document.getElementById('resultat');
 
       try {
-        const reponse = await fetch(apiUrl);
-        
-        // Vérifier si la requête a réussi (code 200)
-        if (!reponse.ok) {
-          throw new Error(`Erreur HTTP : ${reponse.status}`);
-        }
+        // 1. Appel principal (/pokemon/25)
+        const res = await fetch(`https://pokeapi.co{nomOuId}`);
+        const pokemon = await res.json();
 
-        // Convertir la réponse en objet JSON
-        const donnees = await reponse.json();
+        // 2. Appel secondaire pour la description française (/pokemon-species/25)
+        const resEspece = await fetch(pokemon.species.url);
+        const espece = await resEspece.json();
+        const descFr = espece.flavor_text_entries.find(e => e.language.name === 'fr')?.flavor_text || "Aucune description.";
 
-  
-        zoneAffichage.innerHTML = `
-          <h2>${donnees.name.toUpperCase()}</h2>
-          <img src="${donnees.sprites.front_default}" alt="${donnees.name}">
-          <p><strong>Numéro Pokédex :</strong> #${donnees.id}</p>
-          <p><strong>Taille :</strong> ${donnees.height / 10} m</p>
-          <p><strong>Poids :</strong> ${donnees.weight / 10} kg</p>
-        `;
+        // 3. Appel secondaire pour les lieux de rencontre (/pokemon/25/encounters)
+        const resLieux = await fetch(pokemon.location_area_encounters);
+        const lieux = await resLieux.json();
+        const listeLieux = lieux.slice(0, 5).map(l => l.location_area.name).join(', ') || "Aucun lieu connu";
 
+        // 4. Affichage complet
+        zone.innerHTML = `
+          <h2>#${pokemon.id} - ${pokemon.name.toUpperCase()}</h2>
+          <p><em>${descFr}</em></p>
+
+          <h3>Sprites (Images)</h3>
+          <div class="sprites">
+            <img src="${pokemon.sprites.front_default}" alt="Face">
+            <img src="${pokemon.sprites.back_default}" alt="Dos">
+            <img src="${pokemon.sprites.front_shiny}" alt="Shiny">
+            <img src="${pokemon.sprites.back_female}" alt="Dos Femelle">
+          </div>
+
+          <h3>Cris (Audio)</h3>
+          <p>Actuel :<br><audio controls src="${pokemon.cries.latest}"></audio></p>
+          <p>Rétro :<br><audio controls src="${pokemon.cries.legacy}"></audio></p>
+
+          <h3>Informations</h3>
+          <p><strong>Taille :</strong> ${pokemon.height / 10} m | <strong>Poids :</strong> ${pokemon.weight / 10} kg</p>
+          <p><strong>Types :</strong> ${pokemon.types.map(t => t.type.name).join(', ')}</p>
+          <p><strong>Lieux (5 premiers) :</strong> ${listeLieux}</p>
         `;
       } catch (erreur) {
-        zoneAffichage.textContent = `Impossible de charger l'API : ${erreur.message}`;
+        zone.textContent = `Erreur : ${erreur.message}`;
       }
     }
 
-    // 3. Lancer la fonction au chargement de la page
-    chargerDonnees();
+    chargerPokemon(25);
   </script>
 
 </body>
