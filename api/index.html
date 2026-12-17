@@ -20,7 +20,7 @@
 
       try {
         // 1. Appel principal (/pokemon/25)
-        const res = await fetch(`https://pokeapi.co{nomOuId}`);
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/pikachu`);
         const pokemon = await res.json();
 
         // 2. Appel secondaire pour la description française (/pokemon-species/25)
