@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pokédex</title>
+  <title>Pokédex - Recherche par numéro</title>
   <style>
     body { font-family: sans-serif; padding: 2rem; background: #f4f4f9; }
     .recherche { margin-bottom: 1.5rem; display: flex; gap: 10px; max-width: 500px; }
@@ -11,15 +11,16 @@
     button { padding: 10px 20px; font-size: 16px; background: #ef5350; color: white; border: none; border-radius: 6px; cursor: pointer; }
     button:hover { background: #d32f2f; }
     .carte { background: white; border: 1px solid #ddd; padding: 1.5rem; border-radius: 10px; max-width: 500px; }
-    .sprites { display: flex; gap: 10px; align-items: center; }
+    .sprites { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     audio { width: 100%; margin-top: 8px; }
+    .debug { font-size: 12px; color: #666; margin-bottom: 10px; word-break: break-all; }
   </style>
 </head>
 <body>
 
   <div class="recherche">
-    <input type="text" id="champ-recherche" placeholder="Entrez un numéro (ex: 25) ou un nom..." value="25">
-    <button onclick="rechercher()">Rechercher</button>
+    <input type="text" id="champ-recherche" placeholder="Entrez un numéro (ex: 1, 25, 150)..." value="25">
+    <button type="button" id="btn-rechercher">Rechercher</button>
   </div>
 
   <div id="resultat" class="carte">Chargement des données...</div>
@@ -27,41 +28,61 @@
   <script>
     async function chargerPokemon(nomOuId) {
       const zone = document.getElementById('resultat');
-      zone.innerHTML = 'Chargement en cours...';
+      const saisie = String(nomOuId).trim().toLowerCase();
+      
+      // Construction explicite de l'URL
+      const urlApi = 'https://pokeapi.co' + '/api/v2/pokemon/' + saisie;
+      zone.innerHTML = `<div class="debug">Appel en cours vers : ${urlApi}</div>Chargement...`;
 
       try {
-        // 1. Appel principal avec l'URL complète
-        const saisie = String(nomOuId).trim().toLowerCase();
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/pikachu`);
-        if (!res.ok) throw new Error(`Pokémon "${nomOuId}" introuvable.`);
+        // 1. Appel principal
+        const res = await fetch(urlApi);
+        if (!res.ok) {
+          throw new Error(`Pokémon "${saisie}" introuvable (Code HTTP ${res.status})`);
+        }
         const pokemon = await res.json();
 
-        // 2. Appel secondaire pour la description française
-        const resEspece = await fetch(pokemon.species.url);
-        const espece = await resEspece.json();
-        const descFr = espece.flavor_text_entries.find(e => e.language.name === 'fr')?.flavor_text.replace(/\f/g, ' ') || "Aucune description en français.";
+        // 2. Appel secondaire sécurisé pour la description française
+        let descFr = "Aucune description en français.";
+        try {
+          const resEspece = await fetch(pokemon.species.url);
+          if (resEspece.ok) {
+            const espece = await resEspece.json();
+            const entreeFr = espece.flavor_text_entries.find(e => e.language.name === 'fr');
+            if (entreeFr) descFr = entreeFr.flavor_text.replace(/\f/g, ' ');
+          }
+        } catch (e) {}
 
-        // 3. Appel secondaire pour les lieux de rencontre
-        const resLieux = await fetch(pokemon.location_area_encounters);
-        const lieux = await resLieux.json();
-        const listeLieux = lieux.slice(0, 5).map(l => l.location_area.name).join(', ') || "Aucun lieu connu";
+        // 3. Appel secondaire sécurisé pour les lieux de rencontre
+        let listeLieux = "Aucun lieu connu";
+        try {
+          const resLieux = await fetch(pokemon.location_area_encounters);
+          if (resLieux.ok) {
+            const lieux = await resLieux.json();
+            if (lieux.length > 0) {
+              listeLieux = lieux.slice(0, 5).map(l => l.location_area.name).join(', ');
+            }
+          }
+        } catch (e) {}
 
         // 4. Affichage complet
         zone.innerHTML = `
+          <div class="debug">URL : ${urlApi}</div>
           <h2>#${pokemon.id} - ${pokemon.name.toUpperCase()}</h2>
           <p><em>${descFr}</em></p>
 
           <h3>Sprites (Images)</h3>
           <div class="sprites">
-            <img src="${pokemon.sprites.front_default}" alt="Face">
-            <img src="${pokemon.sprites.back_default}" alt="Dos">
-            <img src="${pokemon.sprites.front_shiny}" alt="Shiny">
+            ${pokemon.sprites.front_default ? `<img src="${pokemon.sprites.front_default}" alt="Face">` : ''}
+            ${pokemon.sprites.back_default ? `<img src="${pokemon.sprites.back_default}" alt="Dos">` : ''}
+            ${pokemon.sprites.front_shiny ? `<img src="${pokemon.sprites.front_shiny}" alt="Shiny">` : ''}
             ${pokemon.sprites.back_female ? `<img src="${pokemon.sprites.back_female}" alt="Dos Femelle">` : ''}
           </div>
 
-          <h3>Cris (Audio)</h3>
-          <p>Actuel :<br><audio controls src="${pokemon.cries.latest}"></audio></p>
-          <p>Rétro :<br><audio controls src="${pokemon.cries.legacy}"></audio></p>
+          ${pokemon.cries && pokemon.cries.latest ? `
+            <h3>Cris (Audio)</h3>
+            <p>Actuel :<br><audio controls src="${pokemon.cries.latest}"></audio></p>
+          ` : ''}
 
           <h3>Informations</h3>
           <p><strong>Taille :</strong> ${pokemon.height / 10} m | <strong>Poids :</strong> ${pokemon.weight / 10} kg</p>
@@ -69,18 +90,21 @@
           <p><strong>Lieux (5 premiers) :</strong> ${listeLieux}</p>
         `;
       } catch (erreur) {
-        zone.textContent = `Erreur : ${erreur.message}`;
+        zone.innerHTML = `<div class="debug">URL tentée : ${urlApi}</div><strong>Erreur :</strong> ${erreur.message}`;
       }
     }
 
-    function rechercher() {
+    // Écouteurs d'événements propres (clic et touche Entrée)
+    document.getElementById('btn-rechercher').addEventListener('click', () => {
       const valeur = document.getElementById('champ-recherche').value;
       if (valeur) chargerPokemon(valeur);
-    }
+    });
 
-    // Permettre de valider avec la touche Entrée
-    document.getElementById('champ-recherche').addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') rechercher();
+    document.getElementById('champ-recherche').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const valeur = document.getElementById('champ-recherche').value;
+        if (valeur) chargerPokemon(valeur);
+      }
     });
 
     // Chargement initial avec Pikachu (25)
