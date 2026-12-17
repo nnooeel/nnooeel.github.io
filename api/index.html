@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test API sur GitHub Pages</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; }
+    .carte { border: 1px solid #ccc; padding: 1rem; border-radius: 8px; max-width: 400px; }
+  </style>
+</head>
+<body>
+
+  <h1>Données depuis l'API</h1>
+  <div id="resultat" class="carte">Chargement des données...</div>
+
+  <script>
+    // 1. Définir l'URL de l'API (doit être en HTTPS)
+    const apiUrl = 'https://github.com';
+
+    // 2. Fonction asynchrone pour récupérer et afficher les données
+    async function chargerDonnees() {
+      const zoneAffichage = document.getElementById('resultat');
+
+      try {
+        const reponse = await fetch(apiUrl);
+        
+        // Vérifier si la requête a réussi (code 200)
+        if (!reponse.ok) {
+          throw new Error(`Erreur HTTP : ${reponse.status}`);
+        }
+
+        // Convertir la réponse en objet JSON
+        const donnees = await reponse.json();
+
+        // Injecter les données dans le HTML
+        zoneAffichage.innerHTML = `
+          <h2>${donnees.name}</h2>
+          <p><strong>Pseudo :</strong> ${donnees.login}</p>
+          <p><strong>Dépôts publics :</strong> ${donnees.public_repos}</p>
+        `;
+      } catch (erreur) {
+        zoneAffichage.textContent = `Impossible de charger l'API : ${erreur.message}`;
+      }
+    }
+
+    // 3. Lancer la fonction au chargement de la page
+    chargerDonnees();
+  </script>
+
+</body>
+</html>
