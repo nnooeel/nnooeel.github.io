@@ -32,7 +32,7 @@
       try {
         // 1. Appel principal avec l'URL complète
         const saisie = String(nomOuId).trim().toLowerCase();
-        const res = await fetch(`https://pokeapi.co{saisie}`);
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/pikachu`);
         if (!res.ok) throw new Error(`Pokémon "${nomOuId}" introuvable.`);
         const pokemon = await res.json();
 
