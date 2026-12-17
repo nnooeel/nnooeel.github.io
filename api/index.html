@@ -33,11 +33,15 @@
         // Convertir la réponse en objet JSON
         const donnees = await reponse.json();
 
-        // Injecter les données dans le HTML
+  
         zoneAffichage.innerHTML = `
-          <h2>${donnees.name}</h2>
-          <p><strong>Pseudo :</strong> ${donnees.login}</p>
-          <p><strong>Dépôts publics :</strong> ${donnees.public_repos}</p>
+          <h2>${donnees.name.toUpperCase()}</h2>
+          <img src="${donnees.sprites.front_default}" alt="${donnees.name}">
+          <p><strong>Numéro Pokédex :</strong> #${donnees.id}</p>
+          <p><strong>Taille :</strong> ${donnees.height / 10} m</p>
+          <p><strong>Poids :</strong> ${donnees.weight / 10} kg</p>
+        `;
+
         `;
       } catch (erreur) {
         zoneAffichage.textContent = `Impossible de charger l'API : ${erreur.message}`;
