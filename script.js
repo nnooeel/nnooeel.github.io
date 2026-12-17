@@ -21,7 +21,7 @@ const fichiers = { // texte de chaque fichier
   "/home/visiteur/bienvenue.txt": "Bienvenue ! Un secret est caché ici. Les fichiers cachés commencent par un point...", // mot d'accueil
   "/home/visiteur/qui_je_suis.txt": "Léon Llaneza, 16 ans, né à Lausanne. Passionné d'informatique et d'escalade.", // présentation
   "/home/visiteur/pourquoi.txt": "J'aime comprendre les protocoles, relier les machines et chercher la panne.", // motivation
-  "/home/visiteur/contact.sh": "Email : leonllaneza@icloud.com\nGitHub : github.com/nnooeel", // contact
+  "/home/visiteur/contact.sh": "Email : leon.techspark@gmail.com\nGitHub : github.com/nnooeel", // contact
   "/home/visiteur/.indice": "Bien vu ! Va voir dans parcours/ avec : ls -a", // premier indice
   "/home/visiteur/projets/raspberry.txt": "Un Raspberry Pi sur mon réseau bloque les publicités.", // projet 1
   "/home/visiteur/projets/ctf.txt": "Défis de cybersécurité : picoCTF surtout, TryHackMe et d'autres.", // projet 2
